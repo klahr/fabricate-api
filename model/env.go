@@ -3,7 +3,7 @@ package model
 
 type Env struct {
 	Default
-	WorkspaceId int64  `json:"-"`
+	WorkspaceId int64  `json:"-" gorm:"index"`
 	Name        string `json:"name"`
 	Value       string `json:"value"`
 }

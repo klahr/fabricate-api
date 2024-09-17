@@ -50,5 +50,7 @@ func main() {
 		c.Next()
 	})
 
+	RegisterRoutes(r)
+
 	r.Run(config.AppConfig.Address)
 }
