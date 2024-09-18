@@ -9,8 +9,11 @@ import (
 	"syscall"
 
 	"git.sr.ht/~klahr/fabricate-api/config"
+	"git.sr.ht/~klahr/fabricate-api/model"
 	"github.com/gin-contrib/gzip"
 	"github.com/gin-gonic/gin"
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
 )
 
 func main() {
@@ -31,6 +34,14 @@ func main() {
 	if err := config.SetupAppConfig(*configFilename); err != nil {
 		os.Exit(1)
 	}
+
+	dsn := config.AppConfig.Dsn
+	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+	if err != nil {
+		panic("failed to connect database")
+	}
+
+	db.AutoMigrate(&model.Workspace{})
 
 	gin.SetMode(config.AppConfig.Mode)
 	r := gin.New()

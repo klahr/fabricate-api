@@ -9,6 +9,7 @@ import (
 
 type App struct {
 	Address string `yaml:"address"`
+	Dsn     string `yaml:"dsn"`
 	Mode    string `yaml:"mode"`
 }
 
