@@ -3,8 +3,10 @@ package model
 
 type BuildStep struct {
 	Default
-	Enabled    bool   `json:"enabled"`
-	Name       string `json:"name"`
-	Source     string `json:"source"`
-	PipelineId int64  `json:"-"`
+	PipelineId uint       `json:"-" gorm:"not null;index;foreignKey:PipelineId"`
+	Pipeline   Pipeline   `json:"-" gorm:"constraint:OnUpdate:CASCADE,constraint:OnDelete:CASCADE;"`
+	Name       string     `json:"name"`
+	Source     string     `json:"source"`
+	Next       *BuildStep `json:"next" gorm:"foreignKey:NextId"`
+	NextId     *uint      `json:"-"`
 }

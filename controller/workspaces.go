@@ -30,14 +30,22 @@ func WorkspacesCreate(c *gin.Context) {
 	}
 
 	workspace := model.Workspace{
-		Name:  req.Name,
-		Image: req.Image,
+		Name:     req.Name,
+		Image:    req.Image,
+		Pipeline: model.Pipeline{},
 	}
 
 	if err := database.DB.Create(&workspace).Error; err != nil {
 		RespondWithError(c, http.StatusInternalServerError, -1, err.Error())
 		return
 	}
+
+	workspace.Pipeline.WorkspaceId = workspace.ID
+	if err := database.DB.Model(&workspace).Association("Pipeline").Append(&workspace.Pipeline); err != nil {
+		RespondWithError(c, http.StatusInternalServerError, -1, err.Error())
+		return
+	}
+
 	c.JSON(http.StatusCreated, workspace)
 }
 
@@ -55,7 +63,7 @@ func WorkspacesDelete(c *gin.Context) {
 
 func WorkspacesGet(c *gin.Context) {
 	var workspace model.Workspace
-	if err := database.DB.Where("uuid=?", c.Param("uuid")).Preload("Envs").Preload("Repositories").Preload("Packages").Find(&workspace).Error; err != nil {
+	if err := database.DB.Where("uuid=?", c.Param("uuid")).Preload("Envs").Preload("Repositories").Preload("Packages").Preload("Pipeline").Find(&workspace).Error; err != nil {
 		RespondWithError(c, http.StatusNotFound, -1, err.Error())
 		return
 	}
@@ -64,7 +72,7 @@ func WorkspacesGet(c *gin.Context) {
 
 func Workspaces(c *gin.Context) {
 	var workspaces []model.Workspace
-	if err := database.DB.Preload("Envs").Preload("Repositories").Preload("Packages").Find(&workspaces).Error; err != nil {
+	if err := database.DB.Preload("Envs").Preload("Repositories").Preload("Packages").Preload("Pipeline").Find(&workspaces).Error; err != nil {
 		RespondWithError(c, http.StatusNotFound, -1, err.Error())
 		return
 	}

@@ -13,6 +13,7 @@ type Workspace struct {
 	Image        string       `json:"image" gorm:"type:varchar(64)"`
 	Packages     []Package    `json:"packages"`
 	Repositories []Repository `json:"repositories"`
+	Pipeline     Pipeline     `json:"pipeline" gorm:"foreignKey:WorkspaceId;constraint:OnDelete:CASCADE;"`
 }
 
 func (w *Workspace) BeforeDelete(tx *gorm.DB) error {
@@ -20,5 +21,6 @@ func (w *Workspace) BeforeDelete(tx *gorm.DB) error {
 	tx.Clauses(clause.Returning{}).Where("workspace_id=?", w.ID).Delete(&Env{})
 	tx.Clauses(clause.Returning{}).Where("workspace_id=?", w.ID).Delete(&Repository{})
 	tx.Clauses(clause.Returning{}).Where("workspace_id=?", w.ID).Delete(&Package{})
+	tx.Clauses(clause.Returning{}).Where("workspace_id=?", w.ID).Delete(&Pipeline{})
 	return nil
 }

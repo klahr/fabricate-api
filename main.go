@@ -51,6 +51,7 @@ func main() {
 		&model.Workspace{},
 		&model.Env{},
 		&model.Package{},
+		&model.Pipeline{},
 		&model.Repository{})
 
 	gin.SetMode(config.AppConfig.Mode)

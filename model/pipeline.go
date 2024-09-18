@@ -2,6 +2,7 @@
 package model
 
 type Pipeline struct {
-	WorkspaceId int64       `json:"-" gorm:"index"`
-	BuildSteps  []BuildStep `json:"build_steps" gorm:"many2many:build_steps"`
+	Default
+	WorkspaceId uint `json:"-" gorm:"not null;index;"`
+	// BuildSteps  []BuildStep `json:"build_steps"`
 }
