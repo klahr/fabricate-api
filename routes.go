@@ -24,7 +24,8 @@ func RegisterRoutes(r *gin.Engine) {
 	r.POST("/v1/workspaces/:workspace_uuid/packages", controller.PackagesCreate)
 	r.DELETE("/v1/packages/:uuid", controller.PackagesDelete)
 
-	r.POST("/v1/pipeline/:pipeline_uuid/steps", controller.StepsCreate)
+	r.POST("/v1/pipelines/:pipeline_uuid/steps", controller.StepsCreate)
+	r.PATCH("/v1/steps/:uuid/source", controller.StepsUpdateSource)
 
 	// r.GET("/v1/workspaces/:workspace_uuid/repositories")
 	// r.GET("/v1/workspaces/:workspace_uuid/repositories/:uuid")

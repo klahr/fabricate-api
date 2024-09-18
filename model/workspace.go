@@ -13,7 +13,7 @@ type Workspace struct {
 	Image        string       `json:"image" gorm:"type:varchar(64)"`
 	Packages     []Package    `json:"packages"`
 	Repositories []Repository `json:"repositories"`
-	Pipeline     Pipeline     `json:"pipeline" gorm:"foreignKey:WorkspaceId;constraint:OnDelete:CASCADE;"`
+	Pipeline     Pipeline     `json:"pipeline" gorm:"constraint:OnDelete:CASCADE;"`
 }
 
 func (w *Workspace) BeforeDelete(tx *gorm.DB) error {

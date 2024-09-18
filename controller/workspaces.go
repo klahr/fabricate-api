@@ -93,7 +93,7 @@ func stripAnsiBytes(input []byte) []byte {
 
 func WorkspacesRun(c *gin.Context) {
 	var workspace model.Workspace
-	if err := database.DB.Where("uuid=?", c.Param("uuid")).Preload("Envs").Preload("Repositories").Preload("Packages").Find(&workspace).Error; err != nil {
+	if err := database.DB.Where("uuid=?", c.Param("uuid")).Preload("Envs").Preload("Repositories").Preload("Packages").Preload("Pipeline.Steps").Find(&workspace).Error; err != nil {
 		RespondWithError(c, http.StatusNotFound, -1, err.Error())
 		return
 	}
@@ -113,6 +113,13 @@ func WorkspacesRun(c *gin.Context) {
 
 	for _, r := range workspace.Packages {
 		f.Packages = append(f.Packages, r.Name)
+	}
+
+	if len(workspace.Pipeline.Steps) > 0 {
+		f.Pipeline = make(map[string]string)
+		for _, s := range workspace.Pipeline.Steps {
+			f.Pipeline[s.Name] = s.Source
+		}
 	}
 
 	scriptFile, err := ioutil.TempFile("", "build-*.yaml")

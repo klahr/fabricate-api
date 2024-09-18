@@ -7,6 +7,6 @@ type Step struct {
 	Pipeline   Pipeline `json:"-" gorm:"constraint:OnUpdate:CASCADE,constraint:OnDelete:CASCADE;"`
 	Name       string   `json:"name"`
 	Source     string   `json:"source"`
-	Next       *Step    `json:"next" gorm:"foreignKey:NextId"`
-	NextId     *uint    `json:"-"`
+	//Next       *Step    `json:"next" gorm:"foreignKey:NextId"`
+	//NextId     *uint    `json:"-"`
 }
