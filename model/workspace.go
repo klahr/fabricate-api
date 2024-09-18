@@ -12,11 +12,12 @@ type Workspace struct {
 	Envs  []Env  `json:"envs"`
 	Image string `json:"image" gorm:"type:varchar(64)"`
 	// Packages     []Package    `json:"packages" gorm:"foreignKey:WorkspaceId"`
-	// Repositories []Repository `json:"repositories" gorm:"foreignKey:WorkspaceId"`
+	Repositories []Repository `json:"repositories"`
 }
 
 func (w *Workspace) BeforeDelete(tx *gorm.DB) error {
 	// HARD DELETE: tx.Unscoped().Where("workspace_id=?", w.ID).Delete(&Env{})
 	tx.Clauses(clause.Returning{}).Where("workspace_id=?", w.ID).Delete(&Env{})
+	tx.Clauses(clause.Returning{}).Where("workspace_id=?", w.ID).Delete(&Repository{})
 	return nil
 }

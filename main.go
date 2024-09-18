@@ -36,7 +36,10 @@ func main() {
 
 	dsn := config.AppConfig.Dsn
 	database.Setup(dsn, 0)
-	database.DB.AutoMigrate(&model.Workspace{}, &model.Env{})
+	database.DB.AutoMigrate(
+		&model.Workspace{},
+		&model.Env{},
+		&model.Repository{})
 
 	gin.SetMode(config.AppConfig.Mode)
 	r := gin.New()

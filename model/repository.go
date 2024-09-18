@@ -3,6 +3,7 @@ package model
 
 type Repository struct {
 	Default
-	WorkspaceId int64  `json:"-"`
-	Uri         string `json:"uri"`
+	WorkspaceId uint      `json:"-" gorm:"not null;index;foreignKey:WorkspaceId"`
+	Workspace   Workspace `json:"-" gorm:"constraint:OnUpdate:CASCADE,constraint:OnDelete:CASCADE;"`
+	Uri         string    `json:"name" gorm:"type:varchar(1024)"`
 }

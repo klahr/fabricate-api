@@ -46,7 +46,7 @@ func WorkspacesDelete(c *gin.Context) {
 
 func WorkspacesGet(c *gin.Context) {
 	var workspaces []model.Workspace
-	if err := database.DB.Where("uuid=?", c.Param("uuid")).Preload("Envs").Find(&workspaces).Error; err != nil {
+	if err := database.DB.Where("uuid=?", c.Param("uuid")).Preload("Envs").Preload("Repositories").Find(&workspaces).Error; err != nil {
 		RespondWithError(c, http.StatusInternalServerError, -1, err.Error())
 		return
 	}
@@ -55,7 +55,7 @@ func WorkspacesGet(c *gin.Context) {
 
 func Workspaces(c *gin.Context) {
 	var workspaces []model.Workspace
-	if err := database.DB.Preload("Envs").Find(&workspaces).Error; err != nil {
+	if err := database.DB.Preload("Envs").Preload("Repositories").Find(&workspaces).Error; err != nil {
 		RespondWithError(c, http.StatusInternalServerError, -1, err.Error())
 		return
 	}
