@@ -3,6 +3,8 @@ package main
 
 import (
 	"flag"
+	"io"
+	"log"
 	"net/http"
 	"os"
 	"os/signal"
@@ -16,6 +18,15 @@ import (
 )
 
 func main() {
+	f, err := os.OpenFile("fabricate.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0666)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer f.Close()
+
+	mw := io.MultiWriter(os.Stdout, f)
+	log.SetOutput(mw)
+
 	sigc := make(chan os.Signal, 1)
 	signal.Notify(sigc,
 		syscall.SIGHUP,
@@ -24,7 +35,7 @@ func main() {
 		syscall.SIGQUIT)
 	go func() {
 		s := <-sigc
-		print(s.String())
+		log.Println(s.String())
 		os.Exit(0)
 	}()
 
