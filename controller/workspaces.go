@@ -1,14 +1,20 @@
 package controller
 
 import (
+	"io/ioutil"
 	"log"
 	"net/http"
 	"os/exec"
+	"regexp"
+	"time"
 
+	"git.sr.ht/~klahr/fabricate-api/config"
 	"git.sr.ht/~klahr/fabricate-api/database"
+	"git.sr.ht/~klahr/fabricate-api/fabricate"
 	"git.sr.ht/~klahr/fabricate-api/model"
 	"github.com/gin-gonic/gin"
 	"github.com/gorilla/websocket"
+	"gopkg.in/yaml.v3"
 )
 
 func WorkspacesCreate(c *gin.Context) {
@@ -48,18 +54,18 @@ func WorkspacesDelete(c *gin.Context) {
 }
 
 func WorkspacesGet(c *gin.Context) {
-	var workspaces []model.Workspace
-	if err := database.DB.Where("uuid=?", c.Param("uuid")).Preload("Envs").Preload("Repositories").Find(&workspaces).Error; err != nil {
-		RespondWithError(c, http.StatusInternalServerError, -1, err.Error())
+	var workspace model.Workspace
+	if err := database.DB.Where("uuid=?", c.Param("uuid")).Preload("Envs").Preload("Repositories").Find(&workspace).Error; err != nil {
+		RespondWithError(c, http.StatusNotFound, -1, err.Error())
 		return
 	}
-	c.JSON(http.StatusOK, workspaces)
+	c.JSON(http.StatusOK, workspace)
 }
 
 func Workspaces(c *gin.Context) {
 	var workspaces []model.Workspace
 	if err := database.DB.Preload("Envs").Preload("Repositories").Find(&workspaces).Error; err != nil {
-		RespondWithError(c, http.StatusInternalServerError, -1, err.Error())
+		RespondWithError(c, http.StatusNotFound, -1, err.Error())
 		return
 	}
 	c.JSON(http.StatusOK, workspaces)
@@ -71,23 +77,71 @@ var upgrader = websocket.Upgrader{
 	},
 }
 
+func stripAnsiBytes(input []byte) []byte {
+	re := regexp.MustCompile(`\x1b\[[0-9;?]*[A-Za-z]`)
+	cleanString := re.ReplaceAllString(string(input), "")
+	return []byte(cleanString)
+}
+
 func WorkspacesRun(c *gin.Context) {
+	var workspace model.Workspace
+	if err := database.DB.Where("uuid=?", c.Param("uuid")).Preload("Envs").Preload("Repositories").Find(&workspace).Error; err != nil {
+		RespondWithError(c, http.StatusNotFound, -1, err.Error())
+		return
+	}
+
+	var f fabricate.Fabricate
+	f.Image = workspace.Image
+	if len(workspace.Envs) > 0 {
+		f.Env = make(map[string]string)
+		for _, e := range workspace.Envs {
+			f.Env[e.Name] = e.Value
+		}
+	}
+
+	for _, r := range workspace.Repositories {
+		f.Repositories = append(f.Repositories, r.Uri)
+	}
+
+	scriptFile, err := ioutil.TempFile("", "build-*.yaml")
+	if err != nil {
+		RespondWithError(c, http.StatusInternalServerError, -1, err.Error())
+		return
+	}
+	defer scriptFile.Close()
+
+	if script, err := yaml.Marshal(f); err != nil {
+		RespondWithError(c, http.StatusInternalServerError, -1, err.Error())
+		return
+	} else {
+		log.Println(string(script))
+		if _, err := scriptFile.Write(script); err != nil {
+			RespondWithError(c, http.StatusInternalServerError, -1, err.Error())
+			return
+		}
+	}
+
+	log.Println(scriptFile.Name())
+
 	conn, err := upgrader.Upgrade(c.Writer, c.Request, nil)
 	if err != nil {
-		log.Println("Failed to upgrade WebSocket:", err)
+		log.Println("failed to upgrade websocket:", err)
 		return
 	}
 	defer conn.Close()
 
-	cmd := exec.Command("ping", "-c", "5", "google.com")
+	conn.SetReadDeadline(time.Now().Add(2 * time.Minute))
+	conn.SetWriteDeadline(time.Now().Add(2 * time.Minute))
+
+	cmd := exec.Command(config.AppConfig.FabricateBinary, "-ignore-system-update", "-ignore-default-packages", "-config", scriptFile.Name())
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
-		log.Println("Failed to get stdout pipe:", err)
+		log.Println("failed to get stdout pipe:", err)
 		return
 	}
 
 	if err := cmd.Start(); err != nil {
-		log.Println("Failed to start command:", err)
+		log.Println("failed to start command:", err)
 		return
 	}
 
@@ -95,9 +149,9 @@ func WorkspacesRun(c *gin.Context) {
 	for {
 		n, err := stdout.Read(buf)
 		if n > 0 {
-			err := conn.WriteMessage(websocket.TextMessage, buf[:n])
+			err := conn.WriteMessage(websocket.TextMessage, stripAnsiBytes(buf[:n]))
 			if err != nil {
-				log.Println("Failed to send message:", err)
+				log.Println("failed to send message:", err)
 				return
 			}
 		}
@@ -107,7 +161,7 @@ func WorkspacesRun(c *gin.Context) {
 	}
 
 	if err := cmd.Wait(); err != nil {
-		log.Println("Command execution error:", err)
+		log.Println("command execution error:", err)
 		return
 	}
 }

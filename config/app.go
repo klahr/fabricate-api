@@ -8,9 +8,10 @@ import (
 )
 
 type App struct {
-	Address string `yaml:"address"`
-	Dsn     string `yaml:"dsn"`
-	Mode    string `yaml:"mode"`
+	Address         string `yaml:"address"`
+	Dsn             string `yaml:"dsn"`
+	FabricateBinary string `yaml:"fabricate-binary"`
+	Mode            string `yaml:"mode"`
 }
 
 func (a *App) Parse(data []byte) error {
