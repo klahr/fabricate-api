@@ -3,5 +3,7 @@ package model
 
 type Package struct {
 	Default
-	Name string `json:"name"`
+	WorkspaceId uint      `json:"-" gorm:"not null;index;foreignKey:WorkspaceId"`
+	Workspace   Workspace `json:"-" gorm:"constraint:OnUpdate:CASCADE,constraint:OnDelete:CASCADE;"`
+	Name        string    `json:"name"`
 }

@@ -50,6 +50,7 @@ func main() {
 	database.DB.AutoMigrate(
 		&model.Workspace{},
 		&model.Env{},
+		&model.Package{},
 		&model.Repository{})
 
 	gin.SetMode(config.AppConfig.Mode)

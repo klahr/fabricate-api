@@ -55,7 +55,7 @@ func WorkspacesDelete(c *gin.Context) {
 
 func WorkspacesGet(c *gin.Context) {
 	var workspace model.Workspace
-	if err := database.DB.Where("uuid=?", c.Param("uuid")).Preload("Envs").Preload("Repositories").Find(&workspace).Error; err != nil {
+	if err := database.DB.Where("uuid=?", c.Param("uuid")).Preload("Envs").Preload("Repositories").Preload("Packages").Find(&workspace).Error; err != nil {
 		RespondWithError(c, http.StatusNotFound, -1, err.Error())
 		return
 	}
@@ -64,7 +64,7 @@ func WorkspacesGet(c *gin.Context) {
 
 func Workspaces(c *gin.Context) {
 	var workspaces []model.Workspace
-	if err := database.DB.Preload("Envs").Preload("Repositories").Find(&workspaces).Error; err != nil {
+	if err := database.DB.Preload("Envs").Preload("Repositories").Preload("Packages").Find(&workspaces).Error; err != nil {
 		RespondWithError(c, http.StatusNotFound, -1, err.Error())
 		return
 	}
@@ -85,7 +85,7 @@ func stripAnsiBytes(input []byte) []byte {
 
 func WorkspacesRun(c *gin.Context) {
 	var workspace model.Workspace
-	if err := database.DB.Where("uuid=?", c.Param("uuid")).Preload("Envs").Preload("Repositories").Find(&workspace).Error; err != nil {
+	if err := database.DB.Where("uuid=?", c.Param("uuid")).Preload("Envs").Preload("Repositories").Preload("Packages").Find(&workspace).Error; err != nil {
 		RespondWithError(c, http.StatusNotFound, -1, err.Error())
 		return
 	}
@@ -101,6 +101,10 @@ func WorkspacesRun(c *gin.Context) {
 
 	for _, r := range workspace.Repositories {
 		f.Repositories = append(f.Repositories, r.Uri)
+	}
+
+	for _, r := range workspace.Packages {
+		f.Packages = append(f.Packages, r.Name)
 	}
 
 	scriptFile, err := ioutil.TempFile("", "build-*.yaml")
