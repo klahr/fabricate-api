@@ -11,7 +11,7 @@ func RegisterRoutes(r *gin.Engine) {
 
 	r.GET("/v1/workspaces")
 	r.GET("/v1/workspaces/:uuid")
-	r.POST("/v1/workspaces")
+	r.POST("/v1/workspaces", controller.WorkspacesCreate)
 
 	r.GET("/v1/workspaces/:uuid/repositories")
 	r.GET("/v1/workspaces/:uuid/repositories/:repository_uuid")
