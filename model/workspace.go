@@ -16,6 +16,7 @@ type Workspace struct {
 }
 
 func (w *Workspace) BeforeDelete(tx *gorm.DB) error {
+	// HARD DELETE: tx.Unscoped().Where("workspace_id=?", w.ID).Delete(&Env{})
 	tx.Clauses(clause.Returning{}).Where("workspace_id=?", w.ID).Delete(&Env{})
 	return nil
 }
