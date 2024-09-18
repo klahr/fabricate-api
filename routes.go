@@ -12,8 +12,12 @@ func RegisterRoutes(r *gin.Engine) {
 	r.GET("/v1/workspaces", controller.Workspaces)
 	r.GET("/v1/workspaces/:uuid", controller.WorkspacesGet)
 	r.POST("/v1/workspaces", controller.WorkspacesCreate)
+	r.DELETE("/v1/workspaces/:uuid", controller.WorkspacesDelete)
 
-	r.GET("/v1/workspaces/:uuid/repositories")
-	r.GET("/v1/workspaces/:uuid/repositories/:repository_uuid")
-	r.POST("/v1/workspaces/:uuid/repositories")
+	r.POST("/v1/workspaces/:workspace_uuid/envs", controller.EnvsCreate)
+	r.DELETE("/v1/envs/:uuid", controller.EnvsDelete)
+
+	// r.GET("/v1/workspaces/:workspace_uuid/repositories")
+	// r.GET("/v1/workspaces/:workspace_uuid/repositories/:uuid")
+	// r.POST("/v1/workspaces/:workspace_uuid/repositories")
 }

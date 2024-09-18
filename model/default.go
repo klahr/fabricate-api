@@ -2,16 +2,13 @@
 package model
 
 import (
-	"time"
-
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
 
 type Default struct {
-	Id        int64     `json:"-" gorm:"primaryKey;autoIncrement"`
-	CreatedAt time.Time `json:"created_at"`
-	Uuid      string    `json:"uuid" gorm:"type:uuid;default:uuid_generate_v4()"`
+	gorm.Model
+	Uuid string `json:"uuid" gorm:"type:uuid;default:uuid_generate_v4()"`
 }
 
 func (d *Default) BeforeCreate(tx *gorm.DB) (err error) {

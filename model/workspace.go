@@ -1,11 +1,21 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 package model
 
+import (
+	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
+)
+
 type Workspace struct {
 	Default
-	Name string `json:"name" gorm:"type:varchar(64)"`
-	//	Envs         []Env        `json:"envs" gorm:"foreignKey:WorkspaceId"`
+	Name  string `json:"name" gorm:"type:varchar(64)"`
+	Envs  []Env  `json:"envs"`
 	Image string `json:"image" gorm:"type:varchar(64)"`
 	// Packages     []Package    `json:"packages" gorm:"foreignKey:WorkspaceId"`
 	// Repositories []Repository `json:"repositories" gorm:"foreignKey:WorkspaceId"`
+}
+
+func (w *Workspace) BeforeDelete(tx *gorm.DB) error {
+	tx.Clauses(clause.Returning{}).Where("workspace_id=?", w.ID).Delete(&Env{})
+	return nil
 }

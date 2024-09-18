@@ -1,7 +1,6 @@
 package database
 
 import (
-	"git.sr.ht/~klahr/fabricate-api/model"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
@@ -13,8 +12,6 @@ func Setup(dsn string, logLevel int) error {
 	if err != nil {
 		return err
 	}
-
-	db.AutoMigrate(&model.Workspace{}, &model.Env{})
 
 	DB = db
 	return nil

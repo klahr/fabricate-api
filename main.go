@@ -10,6 +10,7 @@ import (
 
 	"git.sr.ht/~klahr/fabricate-api/config"
 	"git.sr.ht/~klahr/fabricate-api/database"
+	"git.sr.ht/~klahr/fabricate-api/model"
 	"github.com/gin-contrib/gzip"
 	"github.com/gin-gonic/gin"
 )
@@ -35,6 +36,7 @@ func main() {
 
 	dsn := config.AppConfig.Dsn
 	database.Setup(dsn, 0)
+	database.DB.AutoMigrate(&model.Workspace{}, &model.Env{})
 
 	gin.SetMode(config.AppConfig.Mode)
 	r := gin.New()

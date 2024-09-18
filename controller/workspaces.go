@@ -32,17 +32,30 @@ func WorkspacesCreate(c *gin.Context) {
 	c.JSON(http.StatusCreated, workspace)
 }
 
+func WorkspacesDelete(c *gin.Context) {
+	var workspace model.Workspace
+	if err := database.DB.Where("uuid=?", c.Param("uuid")).Find(&workspace).Error; err != nil {
+		RespondWithError(c, http.StatusNotFound, -1, err.Error())
+		return
+	}
+
+	database.DB.Delete(&workspace)
+
+	c.Status(http.StatusNoContent)
+}
+
 func WorkspacesGet(c *gin.Context) {
 	var workspaces []model.Workspace
-	if err := database.DB.Where("uuid=?", c.Param("uuid")).Find(&workspaces).Error; err != nil {
+	if err := database.DB.Where("uuid=?", c.Param("uuid")).Preload("Envs").Find(&workspaces).Error; err != nil {
 		RespondWithError(c, http.StatusInternalServerError, -1, err.Error())
 		return
 	}
 	c.JSON(http.StatusOK, workspaces)
 }
+
 func Workspaces(c *gin.Context) {
 	var workspaces []model.Workspace
-	if err := database.DB.Find(&workspaces).Error; err != nil {
+	if err := database.DB.Preload("Envs").Find(&workspaces).Error; err != nil {
 		RespondWithError(c, http.StatusInternalServerError, -1, err.Error())
 		return
 	}
