@@ -16,10 +16,7 @@ func WorkspacesCreate(c *gin.Context) {
 
 	var req request
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, ErrorResponse{
-			Message: err.Error(),
-			Code:    -1,
-		})
+		RespondWithError(c, http.StatusBadRequest, -1, err.Error())
 		return
 	}
 
@@ -29,12 +26,25 @@ func WorkspacesCreate(c *gin.Context) {
 	}
 
 	if err := database.DB.Create(&workspace).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, ErrorResponse{
-			Message: err.Error(),
-			Code:    -1,
-		})
+		RespondWithError(c, http.StatusInternalServerError, -1, err.Error())
 		return
 	}
-
 	c.JSON(http.StatusCreated, workspace)
+}
+
+func WorkspacesGet(c *gin.Context) {
+	var workspaces []model.Workspace
+	if err := database.DB.Where("uuid=?", c.Param("uuid")).Find(&workspaces).Error; err != nil {
+		RespondWithError(c, http.StatusInternalServerError, -1, err.Error())
+		return
+	}
+	c.JSON(http.StatusOK, workspaces)
+}
+func Workspaces(c *gin.Context) {
+	var workspaces []model.Workspace
+	if err := database.DB.Find(&workspaces).Error; err != nil {
+		RespondWithError(c, http.StatusInternalServerError, -1, err.Error())
+		return
+	}
+	c.JSON(http.StatusOK, workspaces)
 }
