@@ -36,11 +36,3 @@ func RepositoriesCreate(c *gin.Context) {
 	}
 	c.JSON(http.StatusCreated, repository)
 }
-
-func RepositoryDelete(c *gin.Context) {
-	if err := database.DB.Where("uuid=?", c.Param("uuid")).Delete(&model.Repository{}).Error; err != nil {
-		RespondWithError(c, http.StatusNotFound, -1, err.Error())
-		return
-	}
-	c.Status(http.StatusNoContent)
-}

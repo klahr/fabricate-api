@@ -36,11 +36,3 @@ func PackagesCreate(c *gin.Context) {
 	}
 	c.JSON(http.StatusCreated, pkg)
 }
-
-func PackagesDelete(c *gin.Context) {
-	if err := database.DB.Where("uuid=?", c.Param("uuid")).Delete(&model.Package{}).Error; err != nil {
-		RespondWithError(c, http.StatusNotFound, -1, err.Error())
-		return
-	}
-	c.Status(http.StatusNoContent)
-}

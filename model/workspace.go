@@ -8,12 +8,13 @@ import (
 
 type Workspace struct {
 	Default
-	Name         string       `json:"name" gorm:"type:varchar(64)"`
-	Envs         []Env        `json:"envs"`
-	Image        string       `json:"image" gorm:"type:varchar(64)"`
-	Packages     []Package    `json:"packages"`
-	Repositories []Repository `json:"repositories"`
-	Pipeline     Pipeline     `json:"pipeline" gorm:"constraint:OnDelete:CASCADE;"`
+	Name            string       `json:"name" gorm:"type:varchar(64)"`
+	Envs            []Env        `json:"envs"`
+	Image           string       `json:"image" gorm:"type:varchar(64)"`
+	Packages        []Package    `json:"packages"`
+	Repositories    []Repository `json:"repositories"`
+	Pipeline        Pipeline     `json:"pipeline" gorm:"constraint:OnDelete:CASCADE;"`
+	OutputDirectory string       `json:"output-directory" gorm:"type:varchar(256)"`
 }
 
 func (w *Workspace) BeforeDelete(tx *gorm.DB) error {

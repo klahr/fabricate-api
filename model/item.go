@@ -3,7 +3,8 @@ package model
 
 type Item struct {
 	Default
-	Source          string `json:"source"`
-	TargetDirectory string `json:"target_directory"`
-	ArtifactId      int64  `json:"-"`
+	WorkspaceId     uint      `json:"-" gorm:"not null;index;foreignKey:WorkspaceId"`
+	Workspace       Workspace `json:"-" gorm:"constraint:OnUpdate:CASCADE,constraint:OnDelete:CASCADE;"`
+	Source          string    `json:"source"`
+	TargetDirectory string    `json:"target_directory"`
 }

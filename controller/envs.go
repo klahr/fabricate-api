@@ -38,11 +38,3 @@ func EnvsCreate(c *gin.Context) {
 	}
 	c.JSON(http.StatusCreated, env)
 }
-
-func EnvsDelete(c *gin.Context) {
-	if err := database.DB.Where("uuid=?", c.Param("uuid")).Delete(&model.Env{}).Error; err != nil {
-		RespondWithError(c, http.StatusNotFound, -1, err.Error())
-		return
-	}
-	c.Status(http.StatusNoContent)
-}
