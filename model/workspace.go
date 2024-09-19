@@ -15,6 +15,7 @@ type Workspace struct {
 	Repositories    []Repository `json:"repositories"`
 	Pipeline        Pipeline     `json:"pipeline" gorm:"constraint:OnDelete:CASCADE;"`
 	OutputDirectory string       `json:"output-directory" gorm:"type:varchar(256)"`
+	Extensions      []Extension  `json:"extensions"`
 }
 
 func (w *Workspace) BeforeDelete(tx *gorm.DB) error {
