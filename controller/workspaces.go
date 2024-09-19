@@ -63,7 +63,7 @@ func WorkspacesDelete(c *gin.Context) {
 
 func WorkspacesGet(c *gin.Context) {
 	var workspace model.Workspace
-	if err := database.DB.Where("uuid=?", c.Param("uuid")).Preload("Envs").Preload("Repositories").Preload("Packages").Preload("Pipeline").Find(&workspace).Error; err != nil {
+	if err := database.DB.Where("uuid=?", c.Param("uuid")).Preload("Envs").Preload("Repositories").Preload("Packages").Preload("Pipeline").Preload("Hooks").Preload("Extensions").Preload("Items").Preload("Mounts").Find(&workspace).Error; err != nil {
 		RespondWithError(c, http.StatusNotFound, -1, err.Error())
 		return
 	}
@@ -72,7 +72,7 @@ func WorkspacesGet(c *gin.Context) {
 
 func Workspaces(c *gin.Context) {
 	var workspaces []model.Workspace
-	if err := database.DB.Preload("Envs").Preload("Repositories").Preload("Packages").Preload("Pipeline").Find(&workspaces).Error; err != nil {
+	if err := database.DB.Preload("Envs").Preload("Repositories").Preload("Packages").Preload("Pipeline").Preload("Hooks").Preload("Extensions").Preload("Items").Preload("Mounts").Find(&workspaces).Error; err != nil {
 		RespondWithError(c, http.StatusNotFound, -1, err.Error())
 		return
 	}
@@ -93,7 +93,7 @@ func stripAnsiBytes(input []byte) []byte {
 
 func WorkspacesRun(c *gin.Context) {
 	var workspace model.Workspace
-	if err := database.DB.Where("uuid=?", c.Param("uuid")).Preload("Envs").Preload("Repositories").Preload("Packages").Preload("Pipeline.Steps").Find(&workspace).Error; err != nil {
+	if err := database.DB.Where("uuid=?", c.Param("uuid")).Preload("Envs").Preload("Repositories").Preload("Packages").Preload("Pipeline.Steps").Preload("Hooks").Preload("Extensions").Preload("Items").Preload("Mounts").Find(&workspace).Error; err != nil {
 		RespondWithError(c, http.StatusNotFound, -1, err.Error())
 		return
 	}

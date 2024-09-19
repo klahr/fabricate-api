@@ -53,6 +53,11 @@ func main() {
 		&model.Package{},
 		&model.Pipeline{},
 		&model.Step{},
+		&model.Extension{},
+		&model.Mount{},
+		&model.Step{},
+		&model.Hook{},
+		&model.Item{},
 		&model.Repository{})
 
 	gin.SetMode(config.AppConfig.Mode)

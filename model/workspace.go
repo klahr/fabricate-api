@@ -18,7 +18,7 @@ type Workspace struct {
 	Extensions      []Extension  `json:"extensions"`
 	Hooks           []Hook       `json:"hooks"`
 	Items           []Item       `json:"items"`
-	Mounts          []Mount      `json:mounts"`
+	Mounts          []Mount      `json:"mounts"`
 }
 
 func (w *Workspace) BeforeDelete(tx *gorm.DB) error {
@@ -30,5 +30,6 @@ func (w *Workspace) BeforeDelete(tx *gorm.DB) error {
 	tx.Clauses(clause.Returning{}).Where("workspace_id=?", w.ID).Delete(&Hook{})
 	tx.Clauses(clause.Returning{}).Where("workspace_id=?", w.ID).Delete(&Extension{})
 	tx.Clauses(clause.Returning{}).Where("workspace_id=?", w.ID).Delete(&Mount{})
+	tx.Clauses(clause.Returning{}).Where("workspace_id=?", w.ID).Delete(&Item{})
 	return nil
 }
