@@ -100,6 +100,15 @@ func WorkspacesRun(c *gin.Context) {
 
 	var f fabricate.Fabricate
 	f.Image = workspace.Image
+	f.Artifacts.OutputDirectory = workspace.OutputDirectory
+
+	for _, i := range workspace.Items {
+		f.Artifacts.Items = append(f.Artifacts.Items, fabricate.Item{
+			Source:          i.Source,
+			TargetDirectory: i.TargetDirectory,
+		})
+	}
+
 	if len(workspace.Envs) > 0 {
 		f.Env = make(map[string]string)
 		for _, e := range workspace.Envs {
@@ -120,6 +129,24 @@ func WorkspacesRun(c *gin.Context) {
 		for _, s := range workspace.Pipeline.Steps {
 			f.Pipeline[s.Name] = s.Source
 		}
+	}
+
+	for _, e := range workspace.Extensions {
+		f.Extensions = append(f.Extensions, e.Name)
+	}
+
+	for _, h := range workspace.Hooks {
+		f.Hooks = append(f.Hooks, fabricate.Hook{
+			When: h.When,
+			Url:  h.Url,
+		})
+	}
+
+	for _, m := range workspace.Mounts {
+		f.Mounts = append(f.Mounts, fabricate.Mount{
+			Source: m.Source,
+			Target: m.Target,
+		})
 	}
 
 	scriptFile, err := ioutil.TempFile("", "build-*.yaml")

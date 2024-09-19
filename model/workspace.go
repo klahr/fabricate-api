@@ -16,6 +16,9 @@ type Workspace struct {
 	Pipeline        Pipeline     `json:"pipeline" gorm:"constraint:OnDelete:CASCADE;"`
 	OutputDirectory string       `json:"output-directory" gorm:"type:varchar(256)"`
 	Extensions      []Extension  `json:"extensions"`
+	Hooks           []Hook       `json:"hooks"`
+	Items           []Item       `json:"items"`
+	Mounts          []Mount      `json:mounts"`
 }
 
 func (w *Workspace) BeforeDelete(tx *gorm.DB) error {
@@ -24,5 +27,8 @@ func (w *Workspace) BeforeDelete(tx *gorm.DB) error {
 	tx.Clauses(clause.Returning{}).Where("workspace_id=?", w.ID).Delete(&Repository{})
 	tx.Clauses(clause.Returning{}).Where("workspace_id=?", w.ID).Delete(&Package{})
 	tx.Clauses(clause.Returning{}).Where("workspace_id=?", w.ID).Delete(&Pipeline{})
+	tx.Clauses(clause.Returning{}).Where("workspace_id=?", w.ID).Delete(&Hook{})
+	tx.Clauses(clause.Returning{}).Where("workspace_id=?", w.ID).Delete(&Extension{})
+	tx.Clauses(clause.Returning{}).Where("workspace_id=?", w.ID).Delete(&Mount{})
 	return nil
 }
