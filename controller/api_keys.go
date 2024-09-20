@@ -11,6 +11,15 @@ import (
 )
 
 func ApiKeys(c *gin.Context) {
+	var apiKeys []model.ApiKey
+	if err := database.DB.Find(&apiKeys).Error; err != nil {
+		RespondWithError(c, http.StatusNotFound, -1, err.Error())
+		return
+	}
+	c.JSON(http.StatusOK, apiKeys)
+}
+
+func ApiKeysCreate(c *gin.Context) {
 	type request struct {
 		Name string `json:"name"`
 	}

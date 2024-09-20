@@ -1,11 +1,21 @@
 package controller
 
 import (
+	"net/http"
+	"strings"
+	"time"
+
+	"git.sr.ht/~klahr/fabricate-api/auth"
+	"git.sr.ht/~klahr/fabricate-api/config"
+	"git.sr.ht/~klahr/fabricate-api/database"
+	"git.sr.ht/~klahr/fabricate-api/model"
+	"git.sr.ht/~klahr/fabricate-api/security"
 	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt"
 )
 
 func Auth(c *gin.Context) {
-	/*type request struct {
+	type request struct {
 		GrantType    string   `json:"grant_type"`
 		ClientId     string   `json:"client_id"`
 		ClientSecret string   `json:"client_secret"`
@@ -21,6 +31,7 @@ func Auth(c *gin.Context) {
 		return
 	}
 
+	var scopes string
 	var account model.Account
 	if req.GrantType == "password" {
 		if req.ClientId == "" {
@@ -32,6 +43,19 @@ func Auth(c *gin.Context) {
 			RespondWithError(c, http.StatusUnauthorized, -1, "invalid client_secret")
 			return
 		}
+
+		var apiKey model.ApiKey
+		hashedOriginalKey := security.ComputeHmac256(v[1], config.AppConfig.Auth.HashingSecret)
+		if err := database.DB.Where("hash=?", hashedOriginalKey).Where("prefix=?", v[0]).Where("client_id=?", req.ClientId).First(&apiKey).Error; err != nil {
+			RespondWithError(c, http.StatusUnauthorized, -1, "invalid api key")
+			return
+		}
+
+		if apiKey.RevokedAt.Valid {
+			RespondWithError(c, http.StatusUnauthorized, -1, "api key has been revoked")
+			return
+		}
+
 		if err := database.DB.Where("username=?", req.Username).First(&account).Error; err != nil {
 			RespondWithError(c, http.StatusUnauthorized, -1, "invalid username or password")
 			return
@@ -41,6 +65,26 @@ func Auth(c *gin.Context) {
 		if !p.IsMatching(req.Password, account.Password, account.PasswordSalt) {
 			RespondWithError(c, http.StatusUnauthorized, -1, "invalid username or password")
 			return
+		}
+
+		apiKeyScopes := strings.Split(apiKey.Scopes, " ")
+		accountRoles := strings.Split(account.Roles, " ")
+		var first = true
+		for _, s := range req.Scopes {
+			for _, t := range accountRoles {
+				if s == t {
+					for _, u := range apiKeyScopes {
+						if s == u {
+							if first {
+								first = false
+							} else {
+								scopes += " "
+							}
+							scopes += s
+						}
+					}
+				}
+			}
 		}
 	} else if req.GrantType == "refresh_token" {
 		if token, err := auth.ValidateToken(req.RefreshToken); token != nil {
@@ -71,19 +115,20 @@ func Auth(c *gin.Context) {
 		return
 	}
 
+	var apiKey model.ApiKey
 	hashedOrignalKey := security.ComputeHmac256(v[1], config.AppConfig.Auth.HashingSecret)
-	if hashedOrignalKey != config.AppConfig.Auth.Hash {
-		RespondWithError(c, http.StatusUnauthorized, -1, "invalid client_secret")
+	if err := database.DB.Where("hash=?", hashedOrignalKey).Where("prefix=?", v[0]).Where("client_id=?", req.ClientId).First(&apiKey).Error; err != nil {
+		RespondWithError(c, http.StatusUnauthorized, -1, "invalid api key")
 		return
 	}
 
-	accessToken, err := auth.GenerateToken(account.Uuid, req.ClientId, "", time.Now().Add(time.Second*time.Duration(config.AppConfig.Auth.AccessTokenLifetime)).Unix())
+	accessToken, err := auth.GenerateToken(account.Uuid, req.ClientId, scopes, time.Now().Add(time.Second*time.Duration(config.AppConfig.Auth.AccessTokenLifetime)).Unix())
 	if err != nil {
 		RespondWithError(c, http.StatusInternalServerError, -1, err.Error())
 		return
 	}
 
-	refreshToken, err := auth.GenerateToken(account.Uuid, req.ClientId, "", time.Now().Add(time.Second*time.Duration(config.AppConfig.Auth.RefreshTokenLifetime)).Unix())
+	refreshToken, err := auth.GenerateToken(account.Uuid, req.ClientId, scopes, time.Now().Add(time.Second*time.Duration(config.AppConfig.Auth.RefreshTokenLifetime)).Unix())
 	if err != nil {
 		RespondWithError(c, http.StatusInternalServerError, -1, err.Error())
 		return
@@ -96,16 +141,13 @@ func Auth(c *gin.Context) {
 		RefreshToken string `json:"refresh_token"`
 		TokenType    string `json:"token_type"`
 		ExpiresIn    int64  `json:"expires_in"`
-		//		Scope        string `json:"scope"`
-		//		Lang string `json:"lang"`
+		Scope        string `json:"scope"`
 	}{
 		AccessToken:  accessToken,
 		RefreshToken: refreshToken,
 		TokenType:    "Bearer",
 		ExpiresIn:    config.AppConfig.Auth.AccessTokenLifetime,
-		//		Scope:        scopes,
-		//		Lang: lang,
+		Scope:        scopes,
 	}
 	c.JSON(http.StatusOK, response)
-	*/
 }

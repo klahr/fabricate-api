@@ -2,17 +2,85 @@
 package main
 
 import (
+	"fmt"
+	"net/http"
+	"strings"
+
+	"git.sr.ht/~klahr/fabricate-api/auth"
 	"git.sr.ht/~klahr/fabricate-api/controller"
 	"git.sr.ht/~klahr/fabricate-api/model"
 	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt"
+	"github.com/google/uuid"
 )
+
+func parseToken(accessToken string) *jwt.Token {
+	v := strings.Split(accessToken, " ")
+	if len(v) != 2 || v[0] != "Bearer" {
+		return nil
+	}
+	var token *jwt.Token
+	if token, _ = auth.ValidateToken(v[1]); token == nil {
+		return nil
+	}
+	return token
+}
+
+func requireRole(c *gin.Context, requiredRole string) {
+	xAccessToken := c.Request.Header.Get("Authorization")
+
+	c.Set("request", uuid.New().String())
+
+	ok := requiredRole == auth.RoleNone
+	token := parseToken(xAccessToken)
+	if token == nil {
+		ok = requiredRole == auth.RoleNone
+	} else {
+		claims := token.Claims.(jwt.MapClaims)
+		c.Set("uuid", claims["sub"])
+
+		if requiredRole == "" {
+			ok = true
+		} else {
+			scopes := strings.Split(claims["scp"].(string), " ")
+			for _, s := range scopes {
+				if s == requiredRole {
+					ok = true
+					break
+				}
+			}
+		}
+	}
+
+	if !ok {
+		controller.RespondWithError(c, http.StatusUnauthorized, -1, fmt.Sprintf("required role: %s", requiredRole))
+		return
+	}
+
+	c.Next()
+}
+
+func none(c *gin.Context) {
+	requireRole(c, auth.RoleNone)
+}
+
+func user(c *gin.Context) {
+	requireRole(c, auth.RoleUser)
+}
+
+func admin(c *gin.Context) {
+	requireRole(c, auth.RoleAdmin)
+}
 
 func RegisterRoutes(r *gin.Engine) {
 	r.GET("/health", controller.Health)
+	r.POST("/setup", controller.Setup)
 
 	r.POST("/v1/auth", controller.Auth)
 
-	r.POST("/v1/api-keys", controller.ApiKeys)
+	r.GET("/v1/api-keys", user, controller.ApiKeys)
+	r.POST("/v1/api-keys", user, controller.ApiKeysCreate)
+	//	r.PUT("/v1/api-keys/:prefix/revoke", user, controller.ApiKeysRevoke)
 
 	r.GET("/v1/workspaces", controller.Workspaces)
 	r.GET("/v1/workspaces/:uuid", controller.WorkspacesGet)
