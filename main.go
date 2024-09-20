@@ -49,6 +49,7 @@ func main() {
 	database.Setup(dsn, 0)
 	database.DB.AutoMigrate(
 		&model.Account{},
+		&model.ApiKey{},
 		&model.Workspace{},
 		&model.Env{},
 		&model.Package{},

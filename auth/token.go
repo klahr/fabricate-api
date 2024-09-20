@@ -19,3 +19,17 @@ func GenerateToken(uuid, clientId string, scopes string, expiry int64) (string, 
 	}
 	return t, nil
 }
+
+func ValidateToken(token string) (*jwt.Token, error) {
+	t, err := jwt.Parse(token, func(token *jwt.Token) (interface{}, error) {
+		secretKey := []byte(config.AppConfig.Auth.HashingSecret)
+		return secretKey, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	if !t.Valid {
+		return nil, nil
+	}
+	return t, nil
+}

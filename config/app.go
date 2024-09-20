@@ -7,10 +7,13 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
+type Api struct {
+	DefaultSoftLimit int64 `yaml:"default-soft-limit"`
+	DefaultHardLimit int64 `yaml:"default-hard-limit"`
+}
+
 type Auth struct {
 	AccessTokenLifetime  int64  `yaml:"access-token-lifetime"`
-	ClientId             string `yaml:"client-id"`
-	Hash                 string `yaml:"hash"`
 	HashingSecret        string `yaml:"hashing-secret"`
 	RefreshTokenLifetime int64  `yaml:"refresh-token-lifetime"`
 }
@@ -21,6 +24,7 @@ type App struct {
 	FabricateBinary string `yaml:"fabricate-binary"`
 	Mode            string `yaml:"mode"`
 	Auth            Auth
+	Api             Api
 }
 
 func (a *App) Parse(data []byte) error {

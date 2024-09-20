@@ -1,21 +1,11 @@
 package controller
 
 import (
-	"net/http"
-	"strings"
-	"time"
-
-	"git.sr.ht/~klahr/fabricate-api/auth"
-	"git.sr.ht/~klahr/fabricate-api/config"
-	"git.sr.ht/~klahr/fabricate-api/database"
-	"git.sr.ht/~klahr/fabricate-api/model"
-	"git.sr.ht/~klahr/fabricate-api/security"
 	"github.com/gin-gonic/gin"
-	"github.com/google/uuid"
 )
 
 func Auth(c *gin.Context) {
-	type request struct {
+	/*type request struct {
 		GrantType    string   `json:"grant_type"`
 		ClientId     string   `json:"client_id"`
 		ClientSecret string   `json:"client_secret"`
@@ -32,7 +22,6 @@ func Auth(c *gin.Context) {
 	}
 
 	var account model.Account
-
 	if req.GrantType == "password" {
 		if req.ClientId == "" {
 			RespondWithError(c, http.StatusUnauthorized, -1, "missing client_id")
@@ -53,6 +42,24 @@ func Auth(c *gin.Context) {
 			RespondWithError(c, http.StatusUnauthorized, -1, "invalid username or password")
 			return
 		}
+	} else if req.GrantType == "refresh_token" {
+		if token, err := auth.ValidateToken(req.RefreshToken); token != nil {
+			t, _ := jwt.Parse(req.RefreshToken, func(token *jwt.Token) (interface{}, error) {
+				secretKey := []byte(config.AppConfig.Auth.HashingSecret)
+				return secretKey, nil
+			})
+			claims := t.Claims.(jwt.MapClaims)
+			accountUuid := claims["sub"].(string)
+
+			if err := database.DB.Where("uuid=?", accountUuid).First(&account).Error; err != nil {
+				RespondWithError(c, http.StatusUnauthorized, -1, "invalid username or password")
+				return
+			}
+		} else {
+			RespondWithError(c, http.StatusUnauthorized, -1, err.Error())
+			return
+		}
+
 	} else {
 		RespondWithError(c, http.StatusBadRequest, -1, "invalid grant_type")
 		return
@@ -100,18 +107,5 @@ func Auth(c *gin.Context) {
 		//		Lang: lang,
 	}
 	c.JSON(http.StatusOK, response)
-}
-
-func AuthKey(c *gin.Context) {
-	orignalKey := security.RandomSha256()
-	hashedOriginalKey := security.ComputeHmac256(orignalKey, config.AppConfig.Auth.HashingSecret)
-	prefix := strings.ReplaceAll(uuid.New().String(), "-", "")
-
-	time.Sleep(2 * time.Second)
-
-	c.JSON(http.StatusOK, gin.H{
-		"client_id":     security.RandomSha256(),
-		"client_secret": prefix + "." + orignalKey,
-		"hash":          hashedOriginalKey,
-	})
+	*/
 }
