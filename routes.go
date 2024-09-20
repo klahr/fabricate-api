@@ -41,6 +41,8 @@ func RegisterRoutes(r *gin.Engine) {
 	r.POST("/v1/workspaces/:workspace_uuid/extensions", controller.ExtensionsCreate)
 	r.DELETE("/v1/extensions/:uuid", controller.Delete[model.Extension]())
 
+	r.POST("/v1/accounts", controller.Accounts)
+
 	// r.GET("/v1/workspaces/:workspace_uuid/repositories")
 	// r.GET("/v1/workspaces/:workspace_uuid/repositories/:uuid")
 	// r.POST("/v1/workspaces/:workspace_uuid/repositories")

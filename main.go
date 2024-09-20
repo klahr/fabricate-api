@@ -48,6 +48,7 @@ func main() {
 	dsn := config.AppConfig.Dsn
 	database.Setup(dsn, 0)
 	database.DB.AutoMigrate(
+		&model.Account{},
 		&model.Workspace{},
 		&model.Env{},
 		&model.Package{},

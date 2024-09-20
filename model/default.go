@@ -10,8 +10,8 @@ import (
 )
 
 type Default struct {
-	Uuid      string       `json:"uuid" gorm:"type:uuid;default:uuid_generate_v4()"`
 	ID        uint         `json:"-" gorm:"primarykey"`
+	Uuid      string       `json:"uuid" gorm:"type:uuid;default:uuid_generate_v4()"`
 	CreatedAt time.Time    `json:"created_at"`
 	UpdatedAt time.Time    `json:"updated_at"`
 	DeletedAt sql.NullTime `json:"-" gorm:"index"`
