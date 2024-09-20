@@ -10,6 +10,9 @@ import (
 func RegisterRoutes(r *gin.Engine) {
 	r.GET("/health", controller.Health)
 
+	r.POST("/v1/auth", controller.Auth)
+	r.GET("/v1/auth/key", controller.AuthKey)
+
 	r.GET("/v1/workspaces", controller.Workspaces)
 	r.GET("/v1/workspaces/:uuid", controller.WorkspacesGet)
 	r.POST("/v1/workspaces", controller.WorkspacesCreate)

@@ -13,7 +13,7 @@ import (
 func Accounts(c *gin.Context) {
 	type request struct {
 		Username    string `json:"username"`
-		DisplayName string `json:"display-name"`
+		DisplayName string `json:"display_name"`
 		Password    string `json:"password"`
 	}
 

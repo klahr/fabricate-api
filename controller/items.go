@@ -11,7 +11,7 @@ import (
 func ItemsCreate(c *gin.Context) {
 	type request struct {
 		Source          string `json:"source"`
-		TargetDirectory string `json:"target-directory"`
+		TargetDirectory string `json:"target_directory"`
 	}
 
 	var req request

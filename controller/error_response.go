@@ -12,4 +12,5 @@ func RespondWithError(c *gin.Context, status, code int, message string) {
 		Message: message,
 		Code:    code,
 	})
+	c.Abort()
 }
