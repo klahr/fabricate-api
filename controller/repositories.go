@@ -19,15 +19,15 @@ func RepositoriesCreate(c *gin.Context) {
 		return
 	}
 
-	var workspace model.Workspace
-	if err := database.DB.Where("uuid=?", c.Param("workspace_uuid")).First(&workspace).Error; err != nil {
+	var project model.Project
+	if err := database.DB.Where("uuid=?", c.Param("project_uuid")).First(&project).Error; err != nil {
 		RespondWithError(c, http.StatusNotFound, -1, err.Error())
 		return
 	}
 
 	repository := model.Repository{
-		Uri:         req.Uri,
-		WorkspaceId: workspace.ID,
+		Uri:       req.Uri,
+		ProjectId: project.ID,
 	}
 
 	if err := database.DB.Create(&repository).Error; err != nil {

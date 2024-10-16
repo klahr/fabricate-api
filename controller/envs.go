@@ -20,16 +20,15 @@ func EnvsCreate(c *gin.Context) {
 		return
 	}
 
-	var workspace model.Workspace
-	if err := database.DB.Where("uuid=?", c.Param("workspace_uuid")).First(&workspace).Error; err != nil {
+	var project model.Project
+	if err := database.DB.Where("uuid=?", c.Param("project_uuid")).First(&project).Error; err != nil {
 		RespondWithError(c, http.StatusNotFound, -1, err.Error())
 		return
 	}
 
 	env := model.Env{
-		Name:        req.Name,
-		Value:       req.Value,
-		WorkspaceId: workspace.ID,
+		Name:  req.Name,
+		Value: req.Value,
 	}
 
 	if err := database.DB.Create(&env).Error; err != nil {

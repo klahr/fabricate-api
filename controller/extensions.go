@@ -19,15 +19,15 @@ func ExtensionsCreate(c *gin.Context) {
 		return
 	}
 
-	var workspace model.Workspace
-	if err := database.DB.Where("uuid=?", c.Param("workspace_uuid")).First(&workspace).Error; err != nil {
+	var project model.Project
+	if err := database.DB.Where("uuid=?", c.Param("project_uuid")).First(&project).Error; err != nil {
 		RespondWithError(c, http.StatusNotFound, -1, err.Error())
 		return
 	}
 
 	extension := model.Extension{
-		Name:        req.Name,
-		WorkspaceId: workspace.ID,
+		Name:      req.Name,
+		ProjectId: project.ID,
 	}
 
 	if err := database.DB.Create(&extension).Error; err != nil {

@@ -3,8 +3,8 @@ package model
 
 type Hook struct {
 	Default
-	WorkspaceId uint      `json:"-" gorm:"not null;index;foreignKey:WorkspaceId"`
-	Workspace   Workspace `json:"-" gorm:"constraint:OnUpdate:CASCADE,constraint:OnDelete:CASCADE;"`
-	When        string    `json:"when"`
-	Url         string    `json:"url"`
+	ProjectId uint    `json:"-" gorm:"not null;index;foreignKey:ProjectId"`
+	Project   Project `json:"-" gorm:"constraint:OnUpdate:CASCADE,constraint:OnDelete:CASCADE;"`
+	When      string  `json:"when"`
+	Url       string  `json:"url"`
 }

@@ -20,16 +20,16 @@ func MountsCreate(c *gin.Context) {
 		return
 	}
 
-	var workspace model.Workspace
-	if err := database.DB.Where("uuid=?", c.Param("workspace_uuid")).First(&workspace).Error; err != nil {
+	var project model.Project
+	if err := database.DB.Where("uuid=?", c.Param("workspace_uuid")).First(&project).Error; err != nil {
 		RespondWithError(c, http.StatusNotFound, -1, err.Error())
 		return
 	}
 
 	mount := model.Mount{
-		Source:      req.Source,
-		Target:      req.Target,
-		WorkspaceId: workspace.ID,
+		Source:    req.Source,
+		Target:    req.Target,
+		ProjectId: project.ID,
 	}
 
 	if err := database.DB.Create(&mount).Error; err != nil {

@@ -1,5 +1,6 @@
 package controller
 
+/*
 import (
 	"io/ioutil"
 	"log"
@@ -8,9 +9,9 @@ import (
 	"regexp"
 	"time"
 
+	"git.sr.ht/~klahr/fabricate"
 	"git.sr.ht/~klahr/fabricate-api/config"
 	"git.sr.ht/~klahr/fabricate-api/database"
-	"git.sr.ht/~klahr/fabricate-api/fabricate"
 	"git.sr.ht/~klahr/fabricate-api/model"
 	"github.com/gin-gonic/gin"
 	"github.com/gorilla/websocket"
@@ -211,3 +212,4 @@ func WorkspacesRun(c *gin.Context) {
 		return
 	}
 }
+*/

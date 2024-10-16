@@ -1,11 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 package model
 
-import (
-	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
-)
-
+/*
 type Workspace struct {
 	Default
 	Name            string       `json:"name" gorm:"type:varchar(64)"`
@@ -33,3 +29,4 @@ func (w *Workspace) BeforeDelete(tx *gorm.DB) error {
 	tx.Clauses(clause.Returning{}).Where("workspace_id=?", w.ID).Delete(&Item{})
 	return nil
 }
+*/

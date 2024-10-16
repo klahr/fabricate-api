@@ -8,7 +8,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func ItemsCreate(c *gin.Context) {
+func FilesCreate(c *gin.Context) {
 	type request struct {
 		Source          string `json:"source"`
 		TargetDirectory string `json:"target_directory"`
@@ -20,21 +20,21 @@ func ItemsCreate(c *gin.Context) {
 		return
 	}
 
-	var workspace model.Workspace
-	if err := database.DB.Where("uuid=?", c.Param("workspace_uuid")).First(&workspace).Error; err != nil {
+	var project model.Project
+	if err := database.DB.Where("uuid=?", c.Param("project_uuid")).First(&project).Error; err != nil {
 		RespondWithError(c, http.StatusNotFound, -1, err.Error())
 		return
 	}
 
-	item := model.Item{
+	file := model.File{
 		Source:          req.Source,
 		TargetDirectory: req.TargetDirectory,
-		WorkspaceId:     workspace.ID,
+		ProjectId:       project.ID,
 	}
 
-	if err := database.DB.Create(&item).Error; err != nil {
+	if err := database.DB.Create(&file).Error; err != nil {
 		RespondWithError(c, http.StatusInternalServerError, -1, err.Error())
 		return
 	}
-	c.JSON(http.StatusCreated, item)
+	c.JSON(http.StatusCreated, file)
 }

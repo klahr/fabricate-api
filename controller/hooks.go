@@ -20,16 +20,16 @@ func HooksCreate(c *gin.Context) {
 		return
 	}
 
-	var workspace model.Workspace
-	if err := database.DB.Where("uuid=?", c.Param("workspace_uuid")).First(&workspace).Error; err != nil {
+	var project model.Project
+	if err := database.DB.Where("uuid=?", c.Param("project_uuid")).First(&project).Error; err != nil {
 		RespondWithError(c, http.StatusNotFound, -1, err.Error())
 		return
 	}
 
 	hook := model.Hook{
-		When:        req.When,
-		Url:         req.Url,
-		WorkspaceId: workspace.ID,
+		When:      req.When,
+		Url:       req.Url,
+		ProjectId: project.ID,
 	}
 
 	if err := database.DB.Create(&hook).Error; err != nil {

@@ -3,8 +3,8 @@ package model
 
 type Mount struct {
 	Default
-	WorkspaceId uint      `json:"-" gorm:"not null;index;foreignKey:WorkspaceId"`
-	Workspace   Workspace `json:"-" gorm:"constraint:OnUpdate:CASCADE,constraint:OnDelete:CASCADE;"`
-	Source      string    `json:"source"`
-	Target      string    `json:"target"`
+	ProjectId uint    `json:"-" gorm:"not null;index;foreignKey:ProjectId"`
+	Project   Project `json:"-" gorm:"constraint:OnUpdate:CASCADE,constraint:OnDelete:CASCADE;"`
+	Source    string  `json:"source"`
+	Target    string  `json:"target"`
 }
